@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONECTA S.O.S</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1a1a1a;
+            --primary-color: #e50914;
+            --primary-hover: #b80710;
+            --text-color: #ffffff;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .shield-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            background: radial-gradient(circle, #2a0406 0%, #121212 100%);
+            border: 3px solid var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .shield-icon::before {
+            content: "⚠️";
+            font-size: 2rem;
+        }
+
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .logo-area h1 span { color: var(--primary-color); }
+        .logo-area p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .status-box {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .status-box.success { background: #198754; color: white; display: block; }
+        .status-box.error { background: var(--primary-color); color: white; display: block; }
+        .status-box.info { background: #0dcaf0; color: #000; display: block; }
+
+        .form-group { margin-bottom: 18px; }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="tel"], textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            background-color: #222222;
+            color: white;
+        }
+
+        textarea { resize: none; height: 90px; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-gps {
+            background-color: #2b2b2b;
+            color: white;
+            border: 1px solid #444;
+            margin-bottom: 8px;
+        }
+
+        .btn-sos {
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .btn-edit {
+            background: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-decoration: underline;
+            margin-top: 15px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .modal-setup {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .modal-content h2 { color: var(--primary-color); margin-bottom: 10px; }
+        .modal-content p { color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem; }
+        .hide { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="setupScreen" class="modal-setup hide">
+    <div class="modal-content">
+        <h2>👋 Bem-vindo ao Conecta SOS</h2>
+        <p>Configure seus dados de segurança iniciais. Eles ficarão salvos no seu aparelho.</p>
+        
+        <div class="form-group">
+            <label>Número do Contato (com DDD):</label>
+            <input type="tel" id="setupPhone" placeholder="Ex: 11999999999">
+        </div>
+
+        <div class="form-group">
+            <label>Seu Perfil Médico / Alergias:</label>
+            <textarea id="setupMedical" placeholder="Ex: Hipertenso, Tipo Sanguíneo O+, Alérgico a Dipirona..."></textarea>
+        </div>
+
+        <button class="btn btn-sos" onclick="salvarConfiguracaoInicial()">Gravar e Entrar</button>
+    </div>
+</div>
+
+<div class="app-container">
+    <div class="logo-area">
+        <div class="shield-icon"></div>
+        <h1>Conecta<span>SOS</span></h1>
+        <p>Sua segurança em um toque</p>
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+
+    <div class="form-group">
+        <label for="mainPhone">Destinatário do Alerta:</label>
+        <input type="tel" id="mainPhone" placeholder="Ex: 11999999999">
+    </div>
+
+    <div class="form-group">
+        <label>Sua Localização GPS:</label>
+        <button type="button" class="btn btn-gps" onclick="capturarGps()">📍 Capturar Minha Posição</button>
+        <input type="text" id="locationUrl" placeholder="Link do Google Maps aparecerá aqui" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="mainMedical">Ficha Médica Vinculada:</label>
+        <textarea id="mainMedical" placeholder="Nenhum dado médico cadastrado..."></textarea>
+    </div>
+
+    <button type="button" class="btn btn-sos" onclick="dispararAlertaSms()">⚠️ ENVIAR ALERTA SOS</button>
+
+    <button class="btn-edit" onclick="abrirConfiguracoes()">Alterar dados iniciais</button>
+</div>
+
+<script>
+    const setupScreen = document.getElementById('setupScreen');
+    const mainPhone = document.getElementById('mainPhone');
+    const mainMedical = document.getElementById('mainMedical');
+    const locationUrl = document.getElementById('locationUrl');
+    const statusBox = document.getElementById('statusBox');
+
+    window.onload = function() {
+        const primeiroAcesso = !localStorage.getItem('savedPhone');
+        if (primeiroAcesso) {
+            setupScreen.classList.remove('hide');
+        } else {
+            carregarDadosSalvos();
+        }
+    };
+
+    function carregarDadosSalvos() {
+        mainPhone.value = localStorage.getItem('savedPhone') || '';
+        mainMedical.value = localStorage.getItem('savedMedicalProfile') || '';
+    }
+
+    function salvarConfiguracaoInicial() {
+        const f = document.getElementById('setupPhone').value.trim();
+        const m = document.getElementById('setupMedical').value.trim();
+
+        if(!f) {
+            alert("Por favor, adicione um número de telefone.");
+            return;
+        }
+
+        localStorage.setItem('savedPhone', f);
+        localStorage.setItem('savedMedicalProfile', m);
+        
+        carregarDadosSalvos();
+        setupScreen.classList.add('hide');
+    }
+
+    mainPhone.addEventListener('input', () => localStorage.setItem('savedPhone', mainPhone.value));
+    mainMedical.addEventListener('input', () => localStorage.setItem('savedMedicalProfile', mainMedical.value));
+
+    function abrirConfiguracoes() {
+        document.getElementById('setupPhone').value = mainPhone.value;
+        document.getElementById('setupMedical').value = mainMedical.value;
+        setupScreen.classList.remove('hide');
+    }
+
+    // CORREÇÃO DO GPS: Link universal limpo do Google Maps
+    function capturarGps() {
+        mostrarStatus("Acessando o GPS do celular...", "info");
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    
+                    // Link correto e sem erros de sintaxe para o Google Maps
+                    locationUrl.value = `https://maps.google.com/?q=${lat},${lon}`;
+                    mostrarStatus("Localização obtida com sucesso!", "success");
+                },
+                (error) => {
+                    mostrarStatus("Erro de GPS. Ative a localização e dê permissão no seu navegador.", "error");
+                },
+                { enableHighAccuracy: true, timeout: 15000 }
+            );
+        } else {
+            mostrarStatus("Seu aparelho não suporta localização via navegador.", "error");
+        }
+    }
+
+    // SOLUÇÃO DO ENVIO: Utiliza a API de Compartilhamento Nativo do Celular
+    function dispararAlertaSms() {
+        const fDestino = mainPhone.value.trim();
+        const mapa = locationUrl.value.trim();
+        const ficha = mainMedical.value.trim();
+
+        if (!fDestino) {
+            mostrarStatus("Por favor, digite o número do destinatário.", "error");
+            return;
+        }
+        if (!mapa) {
+            mostrarStatus("Capture sua localização GPS antes de enviar.", "error");
+            return;
+        }
+
+        // Monta o texto limpo da emergência
+        const textoSms = `🚨 CONECTA S.O.S - EMERGÊNCIA!\n\n📍 Localização:\n${mapa}\n\n📋 Ficha Médica:\n${ficha || 'Não informada'}\n\n📞 Enviar para: ${fDestino}`;
+
+        // Verifica se o navegador suporta o compartilhamento nativo seguro
+        if (navigator.share) {
+            navigator.share({
+                title: 'EMERGÊNCIA CONECTA S.O.S',
+                text: textoSms
+            })
+            .then(() => mostrarStatus("Compartilhamento aberto com sucesso!", "success"))
+            .catch((error) => {
+                console.log('Erro ao compartilhar:', error);
+                // Caso o usuário cancele, tenta o método secundário por link de SMS direto
+                fallbackSms(fDestino, textoSms);
+            });
+        } else {
+            // Caso o navegador seja antigo e não suporte Share API, usa o fallback de link direto
+            fallbackSms(fDestino, textoSms);
+        }
+    }
+
+    function fallbackSms(telefone, texto) {
+        const textoCodificado = encodeURIComponent(texto);
+        const isomobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const separador = isomobile ? '&' : '?';
+        window.location.href = `sms:${telefone}${separador}body=${textoCodificado}`;
+    }
+
+    function mostrarStatus(msg, statusClass) {
+        statusBox.innerText = msg;
+        statusBox.className = `status-box ${statusClass}`;
+    }
+</script>
+
+</body>
+</html>
